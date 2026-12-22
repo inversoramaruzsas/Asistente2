@@ -1,11 +1,12 @@
-# Asistente2 · CRM Comercial Maruz (Sesión Independiente + Mensajes Cortos)
+# Asistente2 · CRM Comercial Maruz · Nathalia Ávila (Sesión Independiente + Mensajes Cortos)
 
-Instancia 100% independiente de **Asistente Maruz** para **Inversora Maruz S.A.S.** (Yopal, Casanare), diseñada para ejecutarse **en paralelo** con Asistente 1 sin conflictos de puertos, perfil de Chrome, base de datos ni nube, y con **mensajes comerciales cortos (a la mitad de extensión: ~45–75 palabras)**.
+Instancia 100% independiente de **Asistente Maruz** configurada para la asesora **Nathalia Ávila** (**Inversora Maruz S.A.S.**, Yopal, Casanare), diseñada para ejecutarse **en paralelo** con Asistente 1 sin conflictos de puertos, perfil de Chrome, base de datos ni nube, con **mensajes comerciales cortos (a la mitad de extensión: ~45–75 palabras)** y botón **🔄 Actualizar** en barra superior para recargar la página y traer chats nuevos desde la app nativa.
 
 ## Diferencias clave frente a Asistente 1 (Cero Conflictos)
 
-| Componente | Asistente 1 | **Asistente2** |
+| Componente | Asistente 1 (Jean Carlos) | **Asistente2 (Nathalia Ávila)** |
 |---|---|---|
+| **Asesora comercial** | Jean Carlos | **Nathalia Ávila** |
 | **Repositorio GitHub** | `inversoramaruzsas/Asistente` | **`inversoramaruzsas/Asistente2`** |
 | **App web 24/7 (GitHub Pages)** | `https://inversoramaruzsas.github.io/Asistente/` | **`https://inversoramaruzsas.github.io/Asistente2/`** |
 | **Puente Local HTTP** | `http://127.0.0.1:8765` | **`http://127.0.0.1:8766`** |

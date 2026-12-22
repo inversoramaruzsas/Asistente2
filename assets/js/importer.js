@@ -92,14 +92,14 @@ window.MARUZ_IMPORTER = (() => {
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .trim();
-    const adv = String(advisorName || "jean carlos")
+    const adv = String(advisorName || "nathalia avila")
       .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .trim();
 
     if (!s) return false;
-    if (["tu", "yo", "you", "asesor", "maruz", "inversora maruz", "inversora maruz sas"].includes(s)) return true;
+    if (["tu", "yo", "you", "asesor", "asesora", "nathalia", "natalia", "maruz", "inversora maruz", "inversora maruz sas"].includes(s)) return true;
     if (adv && s.includes(adv)) return true;
     const firstWord = adv.split(/\s+/)[0];
     if (firstWord && firstWord.length >= 4 && s.includes(firstWord)) return true;
@@ -121,7 +121,7 @@ window.MARUZ_IMPORTER = (() => {
   /**
    * Parsea un archivo de texto exportado de WhatsApp (o texto libre) en mensajes estructurados.
    */
-  function parseWhatsAppText(rawText, advisorName = "Jean Carlos", sourceName = "documento.txt") {
+  function parseWhatsAppText(rawText, advisorName = "Nathalia Ávila", sourceName = "documento.txt") {
     const normalized = String(rawText || "")
       .replace(/\r\n/g, "\n")
       .replace(/\r/g, "\n")
@@ -405,7 +405,7 @@ window.MARUZ_IMPORTER = (() => {
 
   /* ==================== PROCESADOR PRINCIPAL DE ARCHIVOS ==================== */
 
-  async function processFiles(fileList, advisorName = "Jean Carlos") {
+  async function processFiles(fileList, advisorName = "Nathalia Ávila") {
     const files = Array.from(fileList || []);
     const allMessages = [];
     const warnings = [];

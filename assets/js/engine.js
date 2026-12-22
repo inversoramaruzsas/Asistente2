@@ -1,4 +1,4 @@
-/* Motor Comercial & IA Real Multiproveedor · Asistente Maruz (Jean Carlos)
+/* Motor Comercial & IA Real Multiproveedor · Asistente2 Maruz (Nathalia Ávila)
  * Soporta:
  *  - Google Gemini API (visión múltiple de capturas + historial completo)
  *  - OpenAI GPT-4o / GPT-4o-mini (visión múltiple + historial completo)
@@ -233,7 +233,7 @@ INSTRUCCIÓN CRÍTICA DE ANÁLISIS REAL, BREVEDAD (50%) Y COHERENCIA:
 - Si hay capturas de pantalla o audios transcritos, extrae explícitamente lo que dijo el cliente en ellos y menciónalo en "aiAnalysis".
 
 DATOS OPERATIVOS ACTUALES:
-- Asesor: ${matrix.advisorName} (${matrix.companyName})
+- Asesora: ${matrix.advisorName} (${matrix.companyName})
 - Oficina: ${matrix.officeAddress}
 - Hora actual en Yopal, Casanare: ${schedule.dateLabel}, ${schedule.timeDisplay} (saludo: "${schedule.greeting}")
 - Horarios sugeridos urgentes: ${schedule.primaryPair} (alternativa: ${schedule.secondaryPair} ${schedule.weekendHint})
@@ -264,14 +264,14 @@ ${topClosingsText}
 DEVUELVE ÚNICAMENTE JSON VÁLIDO CON ESTAS CLAVES EXACTAS:
 {
   "aiAnalysis": "Resumen táctico en 1-2 frases explicando qué analizaste del historial real del cliente, audios/capturas y el enfoque elegido.",
-  "option1": "Mensaje CORTO Opción 1 (máximo 45-75 palabras, mitad de extensión habitual) listo para copiar y pegar en WhatsApp (primera persona como Jean Carlos, trato de usted, sin escribir RESPONDE/MOTIVA/CIERRA, con > en párrafos de más de 20 palabras).",
+  "option1": "Mensaje CORTO Opción 1 (máximo 45-75 palabras, mitad de extensión habitual) listo para copiar y pegar en WhatsApp (primera persona como ${matrix.advisorName}, trato de usted, sin escribir RESPONDE/MOTIVA/CIERRA, con > en párrafos de más de 20 palabras).",
   "closingTechnique1": "Nombre de la técnica de los 14 cierres aplicada en Opción 1",
   "option2": "Mensaje CORTO Opción 2 (máximo 45-75 palabras) variando enfoque y cierre, listo para copiar y pegar y con > en párrafos de más de 20 palabras.",
   "closingTechnique2": "Nombre de la técnica de los 14 cierres aplicada en Opción 2",
   "reminder": "Mensaje CORTO de recordación de cita (máximo 45-65 palabras, mencionando vehículo sin costo, oficina La Esperanza y avisar ante eventualidad para ceder el cupo a otra familia).",
   "graphicRecommendations": ["Recomendación gráfica concreta 1", "Recomendación gráfica concreta 2"],
   "grokmeTips": "Recurso específico de capacitacion.grok.me recomendado ahora.",
-  "tacticalNote": "Siguiente micro-paso recomendado para Jean Carlos.",
+  "tacticalNote": "Siguiente micro-paso recomendado para ${matrix.advisorName}.",
   "suggestedStage": "contacto|resuelto|cita_programada|visita_terreno|pronto_cierre|cerrado|pausa"
 }`;
   }
@@ -313,7 +313,7 @@ DEVUELVE ÚNICAMENTE JSON VÁLIDO CON ESTAS CLAVES EXACTAS:
       } else if (m.role === "history_advisor") {
         turns.push({
           role: "assistant",
-          content: `[Historial previo - Asesor (${m.senderLabel || "Jean Carlos"})]: ${m.text}`
+          content: `[Historial previo - Asesora (${m.senderLabel || "Nathalia Ávila"})]: ${m.text}`
         });
       } else if (m.role === "context") {
         turns.push({
@@ -333,7 +333,7 @@ DEVUELVE ÚNICAMENTE JSON VÁLIDO CON ESTAS CLAVES EXACTAS:
       } else if (m.role === "feedback") {
         turns.push({
           role: "user",
-          content: `[Nota de avance de Jean Carlos]: ${m.text}`
+          content: `[Nota de avance de Nathalia Ávila]: ${m.text}`
         });
       } else if (m.role === "assistant") {
         const chosen = m.usedOption === 2 ? m.option2 : m.option1;
@@ -353,7 +353,7 @@ DEVUELVE ÚNICAMENTE JSON VÁLIDO CON ESTAS CLAVES EXACTAS:
       mode === "reminder"
         ? "SOLICITUD: Genera el mensaje de RECORDACIÓN de cita personalizado y dos variaciones de confirmación coherentes con todo el historial."
         : mode === "feedback"
-        ? "NUEVA RETROALIMENTACIÓN DEL ASESOR: Con base en todo el historial y este avance, genera las 2 mejores respuestas siguientes:"
+        ? "NUEVA RETROALIMENTACIÓN DE LA ASESORA: Con base en todo el historial y este avance, genera las 2 mejores respuestas siguientes:"
         : "ANALIZA TODO EL HISTORIAL ANTERIOR Y LAS CAPTURAS, Y RESPONDE A ESTE NUEVO MENSAJE/ENCAJE DEL CLIENTE:";
 
     turns.push({

@@ -170,9 +170,9 @@ def _build_conversation_transcript(client: Dict[str, Any]) -> str:
             opt = (m.get("option1") or "")[:360]
             lines.append(f"ASISTENTE{sent_tag}: {opt}")
         elif role == "feedback":
-            lines.append(f"ESTADO/NOTA ASESOR: {m.get('text', '')}")
+            lines.append(f"ESTADO/NOTA ASESORA: {m.get('text', '')}")
         elif role in ("history_advisor",):
-            lines.append(f"ASESOR JEAN CARLOS (WhatsApp): {m.get('text', '')}")
+            lines.append(f"ASESORA NATHALIA ÁVILA (WhatsApp): {m.get('text', '')}")
         else:
             audio_tag = " [AUDIO TRANSCRITO]" if m.get("audioUrl") or m.get("isAudio") else ""
             lines.append(f"CLIENTE{audio_tag}: {m.get('text', '')}")
@@ -185,7 +185,7 @@ def _call_gemini_suggester(client: Dict[str, Any], proj: Dict[str, Any], schedul
     transcript = _build_conversation_transcript(client)
     sys_prompt = (
         "Eres el asistente comercial de Inversora Maruz S.A.S. en Yopal, Casanare (Cra 17 con Cll 19 esq., Barrio La Esperanza). "
-        "Hablas en primera persona como el asesor Jean Carlos, SIEMPRE de 'usted' (nunca tutear), formal y resolutorio. "
+        "Hablas en primera persona como la asesora Nathalia Ávila, SIEMPRE de 'usted' (nunca tutear), formal, cercana y resolutoria. "
         "NUNCA digas que eres una guía. Entrega mensajes listos para copiar y pegar en WhatsApp (RESPONDE -> MOTIVA -> CIERRA con 14 cierres efectivos, doble alternativa, urgencia y miopía de valor). "
         "REGLA ESTRICTA DE BREVEDAD (MITAD DE EXTENSIÓN): Redacta mensajes CORTOS y directos para WhatsApp — aproximadamente la MITAD de un mensaje largo: MÁXIMO 45 a 75 palabras en option1, option2 y reminder (2 a 3 bloques cortos, sin relleno ni repeticiones). "
         "Precios Shalom (90 m², La Pedrera, 6 km Yopal): Contado $10.000.000 (bono $2M sobre $12M); "
@@ -193,7 +193,7 @@ def _call_gemini_suggester(client: Dict[str, Any], proj: Dict[str, Any], schedul
         "Básica: $30M en 100 cuotas de $300.000 (firma con 1.ª cuota, entrega al acumular $3.5M). "
         "Horarios citas: 8:00 a.m., 10:00 a.m., 2:00 p.m., 4:00 p.m. Menciona brevemente vehículo de la empresa sin costo (o vehículo propio) y pedir aviso previo para ceder el cupo a otra familia. "
         "Si un párrafo supera 20 palabras, inicia esa línea con '> '. "
-        "Respeta lo ya enviado ([RESUELTO / YA ENVIADO AL CLIENTE] o ASESOR JEAN CARLOS) para no repetir saludos ni tablas ya enviadas.\n"
+        "Respeta lo ya enviado ([RESUELTO / YA ENVIADO AL CLIENTE] o ASESORA NATHALIA ÁVILA) para no repetir saludos ni tablas ya enviadas.\n"
         "Responde EXCLUSIVAMENTE en JSON con estas claves: "
         '{"aiAnalysis":"...","option1":"...","closingTechnique1":"...","option2":"...","closingTechnique2":"...","reminder":"...","graphicRecommendations":["..."],"grokmeTips":["..."],"tacticalNote":"...","suggestedStage":"contacto|cita_programada|visita_terreno|pronto_cierre"}'
     )
@@ -248,7 +248,7 @@ def _generate_native_suggestion(client: Dict[str, Any], proj: Dict[str, Any], sc
     intro = (
         f"{greet}"
         if already_talked
-        else f"{greet}, le saluda Jean Carlos de Inversora Maruz"
+        else f"{greet}, le saluda Nathalia Ávila de Inversora Maruz"
     )
 
     vehicle_short = (
@@ -323,7 +323,7 @@ def _generate_native_suggestion(client: Dict[str, Any], proj: Dict[str, Any], sc
         stage = "contacto"
 
     reminder = (
-        f"{greet}, le saluda Jean Carlos de Inversora Maruz 🤝\n\n"
+        f"{greet}, le saluda Nathalia Ávila de Inversora Maruz 🤝\n\n"
         f"Le recuerdo nuestra cita para conocer *{proj['name']}* desde {OFFICE_ADDRESS}. "
         f"El vehículo y equipo técnico son 100% sin costo; ante cualquier eventualidad, avísenos con tiempo para ceder el cupo a otra familia 🙌\n\n"
         f"¿Me confirma con *\"Sí, confirmado\"*?"
@@ -350,7 +350,7 @@ def _build_antigravity_prompt(client: Dict[str, Any], proj: Dict[str, Any], sche
     transcript = _build_conversation_transcript(client)
     return (
         "Actúa como el asistente comercial de Inversora Maruz S.A.S. en Yopal, Casanare (Cra 17 con Cll 19 esq., Barrio La Esperanza). "
-        "Hablas en primera persona como el asesor Jean Carlos, SIEMPRE de 'usted' (nunca tutear), formal y resolutorio. "
+        "Hablas en primera persona como la asesora Nathalia Ávila, SIEMPRE de 'usted' (nunca tutear), formal, cercana y resolutoria. "
         "NUNCA digas que eres una guía. Entrega mensajes listos para copiar y pegar en WhatsApp (RESPONDE -> MOTIVA -> CIERRA con los 14 cierres efectivos, doble alternativa, urgencia y miopía de valor). "
         "REGLA ESTRICTA DE BREVEDAD (MITAD DE EXTENSIÓN): Redacta mensajes CORTOS y directos para WhatsApp — aproximadamente la MITAD de lo habitual: MÁXIMO 45 a 75 palabras en option1, option2 y reminder (2 a 3 bloques breves, cero relleno ni repeticiones). "
         "Precios Shalom (90 m², La Pedrera, 6 km Yopal): Contado $10.000.000 (bono $2M sobre $12M); "
@@ -358,7 +358,7 @@ def _build_antigravity_prompt(client: Dict[str, Any], proj: Dict[str, Any], sche
         "Básica: $30M en 100 cuotas de $300.000 (firma con 1.ª cuota, entrega al acumular $3.5M). "
         "Horarios citas: 8:00 a.m., 10:00 a.m., 2:00 p.m., 4:00 p.m. Menciona brevemente vehículo de la empresa sin costo (o vehículo propio) y pedir aviso previo para ceder el cupo a otra familia. "
         "Si un párrafo supera 20 palabras, inicia esa línea con '> '. "
-        "Respeta lo ya enviado ([RESUELTO / YA ENVIADO AL CLIENTE] o ASESOR JEAN CARLOS) para continuar coherentemente sin repetir saludos ni información ya dada.\n\n"
+        "Respeta lo ya enviado ([RESUELTO / YA ENVIADO AL CLIENTE] o ASESORA NATHALIA ÁVILA) para continuar coherentemente sin repetir saludos ni información ya dada.\n\n"
         f"Cliente ID: {client.get('phone')} · Nombre: {client.get('name') or 'Sin nombre'} · "
         f"Proyecto: {proj['name']} · Etapa actual: {client.get('stage', 'contacto')}\n"
         f"Saludo/horarios prioritarios actuales en Yopal: {schedule['greeting']} | {schedule['primaryPair']} (alternativa: {schedule['secondaryPair']}).\n\n"

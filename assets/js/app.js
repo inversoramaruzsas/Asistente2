@@ -198,7 +198,7 @@
     }, 650);
   }
 
-  async function autoPullCloud(silent = true, forceFull = false) {
+  async function autoPullCloud(silent = true, forceFull = false, forceRefresh = false) {
     if (!cloudHealth.kv || !appState || isSyncingNow) return;
     isSyncingNow = true;
     try {
@@ -206,7 +206,8 @@
         workerBase: getSyncApiBase(),
         localState: appState,
         aiConfig,
-        sinceUpdatedAt: forceFull ? "" : lastRemoteUpdatedAt
+        sinceUpdatedAt: forceFull || forceRefresh ? "" : lastRemoteUpdatedAt,
+        forceRefresh
       });
       if (remoteUpdatedAt) lastRemoteUpdatedAt = remoteUpdatedAt;
 
@@ -214,7 +215,7 @@
         lastCloudSyncAt = new Date().toISOString();
       } else if (hadRemote) {
         appState = STORAGE.migrateState(mergedState);
-        STORAGE.saveState(appState);
+        await STORAGE.saveState(appState);
         if (restoredAi) {
           aiConfig = restoredAi;
           STORAGE.saveAiConfig(aiConfig);
@@ -238,6 +239,95 @@
       isSyncingNow = false;
       updateSyncIndicator();
     }
+  }
+
+  async function tryFetchJsonWithTimeout(url, options = {}, timeoutMs = 1800) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const resp = await fetch(url, { cache: "no-store", ...options, signal: ctrl.signal });
+      if (!resp.ok) return null;
+      return await resp.json().catch(() => null);
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  let isManualRefreshing = false;
+
+  async function refreshPageAndNewChats() {
+    if (isManualRefreshing) return;
+    isManualRefreshing = true;
+    const btn = $("btnRefreshApp");
+    if (btn) {
+      btn.classList.add("is-spinning");
+      btn.disabled = true;
+    }
+    showToast("🔄 Actualizando y cargando chats nuevos de Asistente2...");
+
+    try {
+      const room = SYNC.getRoomKey(aiConfig);
+      const nativeBase =
+        cloudHealth.platform === "local-bridge"
+          ? cloudHealth.baseUrl || ""
+          : (localBridgeUrl || "http://127.0.0.1:8766").replace(/\/+$/, "");
+
+      // 1) Si la app nativa local (puerto 8766) está disponible en este PC/red, disparar escaneo y leer sus chats nuevos
+      const nativeHealth = await tryFetchJsonWithTimeout(`${nativeBase}/api/health`, {}, 1300);
+      if (nativeHealth && nativeHealth.ok) {
+        await tryFetchJsonWithTimeout(
+          `${nativeBase}/api/bridge/scan-now`,
+          { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" },
+          1500
+        );
+        const nativeSync = await tryFetchJsonWithTimeout(
+          `${nativeBase}/api/sync?room=${encodeURIComponent(room)}&refresh=1&_t=${Date.now()}`,
+          {},
+          3200
+        );
+        if (nativeSync?.ok && nativeSync.data && Array.isArray(nativeSync.data.clients)) {
+          appState = STORAGE.migrateState(SYNC.mergeStates(appState, nativeSync.data));
+        }
+      }
+
+      // 2) Jalar estado fresco directo desde Firestore / Nube 24/7 (refresh=1 evita caché en memoria)
+      const cloudBase =
+        cloudHealth.ok && cloudHealth.platform !== "local-bridge" && cloudHealth.baseUrl
+          ? cloudHealth.baseUrl
+          : ENGINE.getWorkerApiBase(aiConfig) || SYNC.DEFAULT_CLOUD_SYNC_URL;
+
+      if (cloudBase) {
+        try {
+          const pulled = await SYNC.pullFromCloud({
+            workerBase: cloudBase,
+            localState: appState,
+            aiConfig,
+            forceRefresh: true
+          });
+          if (pulled?.hadRemote && pulled.mergedState) {
+            appState = STORAGE.migrateState(pulled.mergedState);
+          }
+          if (pulled?.restoredAi) {
+            aiConfig = pulled.restoredAi;
+            STORAGE.saveAiConfig(aiConfig);
+          }
+        } catch {
+          // Si no hay conexión externa, conservamos lo cargado desde la nativa
+        }
+      }
+
+      await STORAGE.saveState(appState);
+      renderAllMainViews();
+      if (openChatClientId) renderChatView();
+    } catch {
+      // Continuar con recarga limpia de página
+    }
+
+    setTimeout(() => {
+      window.location.reload();
+    }, 250);
   }
 
   async function checkHotUiReload() {
@@ -265,7 +355,8 @@
 
   function updateTopbarClock() {
     const sched = ENGINE.getYopalSchedule();
-    $("topbarClockSub").textContent = `Yopal · ${sched.timeDisplay} · Urgente: ${sched.urgentSingle}`;
+    const adv = appState?.matrix?.advisorName || "Nathalia Ávila";
+    $("topbarClockSub").textContent = `${adv} · ${sched.timeDisplay} · Urgente: ${sched.urgentSingle}`;
   }
 
   async function fetchHealthWithTimeout(url, timeoutMs = 2500) {
@@ -349,7 +440,7 @@
     updateAiPill();
     updateSyncIndicator();
     if (cloudHealth.kv) {
-      await autoPullCloud(true, true);
+      await autoPullCloud(true, true, true);
       connectRealtimeStream();
     } else {
       closeRealtimeStream();
@@ -743,7 +834,7 @@
     const listEl = $("notifList");
     if (!notifications.length) {
       listEl.innerHTML = `<div class="empty-state">
-        <strong>🎉 Todo al día, Jean Carlos</strong>
+        <strong>🎉 Todo al día, ${escapeHtml(appState?.matrix?.advisorName || "Nathalia Ávila")}</strong>
         No hay citas sin confirmar ni clientes atrasados en este momento. Cuando se acerque una cita o haya un seguimiento urgente, sonará la campanita aquí.
       </div>`;
       return;
@@ -1134,7 +1225,7 @@
   /* ==================== IMPORTAR CONTEXTO EN CLIENTE (SIN RESPUESTA AUTOMÁTICA) ==================== */
 
   async function importContextIntoClient(client, files, rawPastedText) {
-    const advisorName = appState.matrix.advisorName || "Jean Carlos";
+    const advisorName = appState.matrix.advisorName || "Nathalia Ávila";
     let addedTextMsgs = 0;
     let addedImgs = 0;
     const warnings = [];
@@ -1238,7 +1329,7 @@
 
       let addedTxt = 0;
       if (rawText) {
-        const parsed = IMPORTER.parseWhatsAppText(rawText, appState.matrix.advisorName || "Jean Carlos", "Contexto manual");
+        const parsed = IMPORTER.parseWhatsAppText(rawText, appState.matrix.advisorName || "Nathalia Ávila", "Contexto manual");
         if (parsed.messages.length) {
           client.messages.push(...parsed.messages);
           addedTxt += parsed.messages.length;
@@ -2103,6 +2194,7 @@
     });
 
     $("btnFabAdd").addEventListener("click", openAddOrFindSheet);
+    $("btnRefreshApp")?.addEventListener("click", refreshPageAndNewChats);
     $("btnSyncIndicator").addEventListener("click", openAiSheet);
     $("btnOpenAiQuick").addEventListener("click", openAiSheet);
     $("aiOfflineBanner").addEventListener("click", openAiSheet);
@@ -2805,12 +2897,13 @@
     $("btnSaveMatrix").addEventListener("click", () => {
       appState.matrix = {
         ...appState.matrix,
-        advisorName: $("mxAdvisorName").value.trim() || "Jean Carlos",
+        advisorName: $("mxAdvisorName").value.trim() || "Nathalia Ávila",
         officeAddress: $("mxOfficeAddress").value.trim() || DATA.DEFAULT_MATRIX.officeAddress,
         shalomHighlight: $("mxShalomHighlight").value.trim() || DATA.DEFAULT_MATRIX.shalomHighlight,
         masterRules: $("mxMasterRules").value.trim() || DATA.DEFAULT_MATRIX.masterRules
       };
       persist();
+      updateTopbarClock();
       closeSheet("sheetMatrix");
       showToast("Matriz Maestra guardada.");
     });
@@ -2818,6 +2911,7 @@
     $("btnResetMatrix").addEventListener("click", () => {
       appState.matrix = { ...DATA.DEFAULT_MATRIX };
       persist();
+      updateTopbarClock();
       openMatrixSheet();
       showToast("Matriz oficial restaurada.");
     });

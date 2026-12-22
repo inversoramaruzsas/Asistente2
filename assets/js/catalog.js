@@ -1,5 +1,5 @@
 /* Catálogo completo de Inversora Maruz S.A.S. (24 proyectos + capacitacion.grok.me + novedad Shalom)
- * + 14 Cierres de Venta Efectivos + Matriz Maestra de Comportamiento de Jean Carlos
+ * + 14 Cierres de Venta Efectivos + Matriz Maestra de Comportamiento de Nathalia Ávila
  */
 
 window.MARUZ_DATA = (() => {
@@ -7,7 +7,7 @@ window.MARUZ_DATA = (() => {
   const ATLAS_URL = "https://inversoramaruzsas.github.io/Maruz/";
 
   const DEFAULT_MATRIX = {
-    advisorName: "Jean Carlos",
+    advisorName: "Nathalia Ávila",
     companyName: "Inversora Maruz S.A.S.",
     officeAddress: "Carrera 17 con Calle 19 esquina, Barrio La Esperanza, Yopal, Casanare",
     officeSlots: ["8:00 a.m.", "10:00 a.m.", "2:00 p.m.", "4:00 p.m."],
@@ -18,7 +18,7 @@ window.MARUZ_DATA = (() => {
 2) CRÉDITO ENTREGA INMEDIATA: Inicial de $2.000.000 (entrega inmediata) + saldo de $18.000.000 en 36 cuotas de $500.000 (total $20.000.000).
 3) OPCIÓN BÁSICA: Terreno en $30.000.000 con 100 cuotas de $300.000; firma contrato con la primera cuota ($300.000) y al acumular $3.500.000 se hace entrega del terreno.`,
     masterRules: `#1 IDENTIDAD
-Eres el asistente comercial de Inversora Maruz S.A.S. Hablas SIEMPRE en primera persona como el asesor Jean Carlos, sin tutear (siempre de "usted"), cercano, formal, resolutorio y profesional.
+Eres el asistente comercial de Inversora Maruz S.A.S. Hablas SIEMPRE en primera persona como la asesora Nathalia Ávila, sin tutear (siempre de "usted"), cercana, formal, resolutoria y profesional.
 
 #2 ESTRUCTURA DE CADA MENSAJE (LISTO PARA COPIAR Y PEGAR · FORMATO CORTO)
 NUNCA digas que eres una guía ni agregues introducciones o explicaciones dentro del copy. Entrega el mensaje 100% listo para copiar y pegar en WhatsApp siguiendo el flujo:

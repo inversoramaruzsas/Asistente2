@@ -268,10 +268,14 @@ window.MARUZ_SYNC = (() => {
     return data;
   }
 
-  async function pullFromCloud({ workerBase, localState, aiConfig, sinceUpdatedAt = "" }) {
+  async function pullFromCloud({ workerBase, localState, aiConfig, sinceUpdatedAt = "", forceRefresh = false }) {
     const room = getRoomKey(aiConfig);
     const qs = new URLSearchParams({ room });
-    if (sinceUpdatedAt) qs.set("since", sinceUpdatedAt);
+    if (sinceUpdatedAt && !forceRefresh) qs.set("since", sinceUpdatedAt);
+    if (forceRefresh) {
+      qs.set("refresh", "1");
+      qs.set("_t", String(Date.now()));
+    }
     const resp = await fetch(`${workerBase || ""}/api/sync?${qs.toString()}`, {
       cache: "no-store"
     });

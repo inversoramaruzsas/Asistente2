@@ -71,16 +71,39 @@ window.MARUZ_STORAGE = (() => {
   }
 
   function migrateState(state) {
-    state.matrix = { ...window.MARUZ_DATA.DEFAULT_MATRIX, ...(state.matrix || {}) };
+    const prevMatrix = state.matrix || {};
+    const isOldDefaultAdvisor = !prevMatrix.advisorName || /^jean\s*carlos$/i.test(String(prevMatrix.advisorName).trim());
+    const hasOldRulesAdvisor = /jean\s*carlos/i.test(String(prevMatrix.masterRules || ""));
+    state.matrix = {
+      ...window.MARUZ_DATA.DEFAULT_MATRIX,
+      ...prevMatrix,
+      ...(isOldDefaultAdvisor ? { advisorName: window.MARUZ_DATA.DEFAULT_MATRIX.advisorName } : {}),
+      ...(hasOldRulesAdvisor ? { masterRules: window.MARUZ_DATA.DEFAULT_MATRIX.masterRules } : {})
+    };
     state.soundEnabled = state.soundEnabled !== false;
     state.deletedClientIds = Array.isArray(state.deletedClientIds) ? state.deletedClientIds : [];
-    state.clients = (state.clients || []).map((c) => ({
-      ...c,
-      stage: migrateStage(c.stage),
-      scheduledAt: c.scheduledAt || (c.appointmentDate ? c.createdAt : null),
-      visitedAt: c.visitedAt || (["visita_terreno", "pronto_cierre", "cerrado"].includes(migrateStage(c.stage)) ? c.updatedAt : null),
-      alertSnoozedUntil: c.alertSnoozedUntil || null
-    }));
+    state.clients = (state.clients || []).map((c) => {
+      const migratedClient = {
+        ...c,
+        stage: migrateStage(c.stage),
+        scheduledAt: c.scheduledAt || (c.appointmentDate ? c.createdAt : null),
+        visitedAt: c.visitedAt || (["visita_terreno", "pronto_cierre", "cerrado"].includes(migrateStage(c.stage)) ? c.updatedAt : null),
+        alertSnoozedUntil: c.alertSnoozedUntil || null
+      };
+      if (migratedClient.isDemo && Array.isArray(migratedClient.messages)) {
+        migratedClient.messages = migratedClient.messages.map((m) => {
+          const fix = (s) => (typeof s === "string" ? s.replace(/Sí señor Jean Carlos/gi, "Sí señora Nathalia").replace(/Jean Carlos/gi, "Nathalia Ávila") : s);
+          return {
+            ...m,
+            text: fix(m.text),
+            option1: fix(m.option1),
+            option2: fix(m.option2),
+            reminder: fix(m.reminder)
+          };
+        });
+      }
+      return migratedClient;
+    });
     return state;
   }
 
@@ -123,10 +146,10 @@ window.MARUZ_STORAGE = (() => {
         {
           id: "msg_demo_2",
           role: "assistant",
-          engineUsed: "Motor Comercial Nativo Maruz",
+          engineUsed: "Motor Comercial Conciso Asistente2",
           closingTechnique1: "Doble Alternativa + Urgencia de Agenda",
           closingTechnique2: "Cierre de Prueba + Compromiso de Vehículo",
-          option1: `Buenas tardes, Carlos. Le saluda Jean Carlos de Inversora Maruz. Planes vigentes de *Shalom* (La Pedrera · 90 m² · 6 km de Yopal):
+          option1: `Buenas tardes, Carlos. Le saluda Nathalia Ávila de Inversora Maruz. Planes vigentes de *Shalom* (La Pedrera · 90 m² · 6 km de Yopal):
 
 • *Contado:* $10.000.000 (con bono $2M) 🔥
 • *Entrega inmediata:* $2M inicial + 36 cuotas de $500.000 🔑
@@ -135,12 +158,12 @@ window.MARUZ_STORAGE = (() => {
 > Tenemos asesoría y vehículo de la empresa sin costo (o vehículo propio); solo le pido confirmar puntualidad o avisar con tiempo para ceder el cupo a otra familia.
 
 📍 Cra 17 con Cll 19 esq., La Esperanza. ¿Agendamos *hoy 4:00 p.m. o mañana 8:00 a.m.*?`,
-          option2: `Buenas tardes, Carlos. Habla con Jean Carlos de Inversora Maruz 🌟
+          option2: `Buenas tardes, Carlos. Habla con Nathalia Ávila de Inversora Maruz 🌟
 
 > En *Shalom* puede llevarlo en *$10M de contado*, *entrega inmediata* con $2M + cuotas de $500.000, o iniciar firmando con *$300.000/mes*.
 
 > Ofrecemos asesoría y vehículo empresarial sin costo. ¿Confirmamos *hoy 4:00 p.m. o mañana 8:00 a.m.*, y viene en vehículo propio o de la empresa?`,
-          reminder: `Estimado/a Carlos Mendoza, le saluda Jean Carlos de Inversora Maruz 🤝
+          reminder: `Estimado/a Carlos Mendoza, le saluda Nathalia Ávila de Inversora Maruz 🤝
 
 > Le recuerdo nuestra cita para conocer *Shalom* *hoy a las 4:00 p.m.* saliendo desde Cra 17 con Cll 19 esq., La Esperanza. El vehículo y equipo técnico son 100% sin costo; si surge alguna eventualidad, avísenos con tiempo para ceder el cupo a otra familia 🙌
 
@@ -180,7 +203,7 @@ window.MARUZ_STORAGE = (() => {
         {
           id: "msg_demo_3",
           role: "client",
-          text: "Sí señor Jean Carlos, nos vemos mañana a las 10:00 a.m. en oficina, vamos en nuestro carro.",
+          text: "Sí señora Nathalia, nos vemos mañana a las 10:00 a.m. en oficina, vamos en nuestro carro.",
           createdAt: new Date(now.getTime() - 6 * 3600000).toISOString()
         }
       ]

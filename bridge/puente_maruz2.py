@@ -181,6 +181,11 @@ class Maruz2BridgeHandler(BaseHTTPRequestHandler):
 
         if path == "/api/sync":
             room = sanitize_room((qs.get("room") or [config.DEFAULT_SYNC_ROOM])[0])
+            if (qs.get("refresh") or [""])[0] == "1" and config.CLOUDFLARE_WORKER_URL:
+                try:
+                    _WORKER.sync_cloud_bidirectional(push_after=True)
+                except Exception:
+                    pass
             data = database.get_room_state(room)
             self._send_json({"ok": True, "kvConfigured": True, "storage": "sqlite-local", "data": data})
             return
@@ -255,12 +260,12 @@ class Maruz2BridgeHandler(BaseHTTPRequestHandler):
                 # 1) Prioridad 1: Antigravity Local en este PC (sin API Key)
                 if ag_ready:
                     turns_txt = "\n".join(
-                        f"{'ASESOR' if t.get('role') == 'assistant' else 'CLIENTE'}: {str(t.get('content') or '')[:1500]}"
+                        f"{'ASESORA' if t.get('role') == 'assistant' else 'CLIENTE'}: {str(t.get('content') or '')[:1500]}"
                         for t in turns[-18:]
                     )
                     full_prompt = (
                         f"{system_prompt}\n\n"
-                        "RECUERDA: Mensajes CORTOS (máximo 45 a 75 palabras en option1, option2 y reminder, la mitad de lo habitual).\n\n"
+                        "RECUERDA: Habla en primera persona como la asesora Nathalia Ávila con mensajes CORTOS (máximo 45 a 75 palabras en option1, option2 y reminder, la mitad de lo habitual).\n\n"
                         f"CONVERSACIÓN:\n{turns_txt}\n\nDevuelve SOLO el JSON válido solicitado."
                     )
                     ag_res = antigravity_local.generate_with_antigravity(full_prompt)
@@ -314,6 +319,8 @@ class Maruz2BridgeHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/bridge/scan-now":
+            if config.CLOUDFLARE_WORKER_URL:
+                _WORKER.push_cloud_async(push_after=True)
             self._send_json(_WORKER.trigger_scan_now())
             return
 

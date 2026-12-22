@@ -217,21 +217,60 @@ a {
   background: var(--wa-green);
 }
 
+.refresh-pill-mini {
+  padding: 5px 8px;
+  gap: 4px;
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--wa-green-dark);
+  transition: background 0.14s, border-color 0.14s, opacity 0.14s;
+}
+
+.refresh-pill-mini:hover,
+.refresh-pill-mini:active {
+  background: var(--wa-pill-bg);
+  border-color: rgba(29, 170, 97, 0.45);
+}
+
+.refresh-pill-mini .refresh-icon {
+  display: inline-block;
+  line-height: 1;
+}
+
+.refresh-pill-mini.is-spinning {
+  opacity: 0.78;
+  cursor: wait;
+}
+
+.refresh-pill-mini.is-spinning .refresh-icon {
+  animation: spinRefresh 0.8s linear infinite;
+}
+
+@keyframes spinRefresh {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 @media (max-width: 420px) {
   .wa-topbar {
-    padding: 0 10px;
-    gap: 6px;
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .topbar-logo-badge {
+    width: 30px;
+    height: 30px;
   }
   .topbar-title-group h1 {
-    font-size: 1.02rem;
+    font-size: 0.96rem;
   }
   .ai-pill-mini {
-    padding: 4px 7px;
-    font-size: 0.68rem;
+    padding: 4px 6px;
+    font-size: 0.65rem;
+    gap: 3px;
   }
   .icon-btn {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
   }
 }
 
@@ -853,7 +892,7 @@ a {
   max-width: 92%;
 }
 
-/* Burbuja enviada por Jean Carlos (encaje o captura del cliente) */
+/* Burbuja enviada por Nathalia Ávila (encaje o captura del cliente) */
 .bubble-out {
   flex-shrink: 0;
   align-self: flex-end;
