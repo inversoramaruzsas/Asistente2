@@ -1,0 +1,32 @@
+name: Desplegar en Cloudflare Workers
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy-cloudflare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verificar credenciales de Cloudflare
+        id: cf-check
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$CF_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Aviso: Agrega el secret CLOUDFLARE_API_TOKEN (y opcionalmente CLOUDFLARE_ACCOUNT_ID) en Settings -> Secrets and variables -> Actions para activar el despliegue automático en Cloudflare."
+          fi
+
+      - name: Desplegar Worker + Assets + Workers AI en Cloudflare
+        if: steps.cf-check.outputs.enabled == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

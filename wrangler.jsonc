@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "asistente-maruz-2",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "single-page-application"
+  },
+  "ai": {
+    "binding": "AI"
+  }
+  // Opcional: descomenta para sincronizar memoria de clientes entre dispositivos usando Cloudflare KV.
+  // Crea el namespace con: npx wrangler kv namespace create MARUZ_KV
+  // "kv_namespaces": [
+  //   { "binding": "MARUZ_KV", "id": "REEMPLAZA_CON_TU_KV_ID" }
+  // ]
+}

@@ -1,0 +1,17 @@
+rules_version = '2';
+
+// Assumed Data Model (Asistente2 · asistente-maruz-2-db):
+// - Collection rooms/{roomId} -> updatedAt: string, soundEnabled: bool, deletedClientIds: list, matrix: map, encryptedAiConfig: map, clientCount: number
+// - Subcollection rooms/{roomId}/clients/{clientId} -> CRM lead profile and message history synced from the local bridge / Cloud Run backend
+//
+// Access Matrix:
+// - Direct client/browser Firestore SDK access: NONE (this app has no browser Firebase SDK; all reads/writes go exclusively through the Cloud Run backend service `asistente-maruz-2-sync` via `@google-cloud/firestore` server SDK).
+// - All collections & subcollections (`/{document=**}`): get/list/create/update/delete denied (`if false`) for all external/client requests.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

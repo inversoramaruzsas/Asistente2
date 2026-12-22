@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "Asistente2 · CRM WhatsApp Maruz",
+  "short_name": "Asistente2",
+  "description": "Asistente2 comercial estilo WhatsApp con IA concisa, sesión Chrome independiente, embudo Gantt y sincronización 24/7 para Inversora Maruz S.A.S.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1a16",
+  "theme_color": "#0e3b2c",
+  "icons": [
+    {
+      "src": "assets/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/logo-maruz-white.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

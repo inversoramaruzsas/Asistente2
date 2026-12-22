@@ -1,0 +1,3 @@
+playwright>=1.48.0
+# Opcional recomendado para transcribir notas de voz 100% offline en español (sin API Key):
+# pip install faster-whisper

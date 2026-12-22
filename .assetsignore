@@ -1,0 +1,13 @@
+.git
+.github
+.gitignore
+.assetsignore
+PUBLICAR.ps1
+README.md
+wrangler.jsonc
+worker.js
+package.json
+package-lock.json
+node_modules
+_site
+bridge

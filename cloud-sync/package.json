@@ -1,0 +1,14 @@
+{
+  "name": "asistente-maruz-2-sync",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Servidor de sincronizacion en tiempo real 24/7 independiente (Cloud Run + Firestore) para Asistente2 Maruz SAS",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@google-cloud/firestore": "^7.11.0"
+  }
+}

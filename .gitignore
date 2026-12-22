@@ -1,0 +1,15 @@
+node_modules/
+_site/
+.wrangler/
+.dev.vars
+.DS_Store
+Thumbs.db
+bridge/.env
+bridge/*.db
+bridge/*.db-journal
+bridge/asistente_chrome_profile/
+bridge/asistente2_chrome_profile/
+bridge/audio_cache/
+bridge/audio_cache_2/
+bridge/*.log
+bridge/__pycache__/
